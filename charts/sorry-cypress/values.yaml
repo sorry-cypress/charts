@@ -73,6 +73,7 @@ api:
     # nodePort: 30700
 
   readinessProbe:
+    enabled: true
     periodSeconds: 5
     timeoutSeconds: 3
     successThreshold: 2
@@ -94,8 +95,8 @@ api:
   # set PAGE_ITEMS_LIMIT
   pageItemsLimit: 10
 
-  # set BASE_PATH
-  basePath: 10
+  # set BASE_PATH, e.g. /cypress/api when serving behind a reverse proxy. Empty means "/".
+  basePath: ""
 
   ingress:
     ingressClassName: nginx
@@ -368,11 +369,16 @@ mongodb:
     name: "db-cert"
     configMapName: "sorry-cypress-db-cert"
 
-  # If enabled, you can use any values from the mongodb helm chart: https://github.com/bitnami/charts/blob/master/bitnami/mongodb/values.yaml
-  # Below are the bare minimim to get you started.
-  architecture: replicaset
-  auth:
-    enabled: false
+  # Settings for the internal MongoDB (a single-replica StatefulSet), used when internal_db.enabled is true.
+  image:
+    repository: mongo
+    # The sorry-cypress API and director use the MongoDB Node.js driver 3.6, which is
+    # tested against MongoDB 4.4. Newer servers may work but are not verified.
+    tag: "4.4.30"
+    pullPolicy: IfNotPresent
+
+  service:
+    port: 27017
 
   resources:
     limits: {}
@@ -382,14 +388,20 @@ mongodb:
       cpu: 25m
       memory: 90Mi
 
+  # Without persistence, data lives in an emptyDir and is lost when the pod is rescheduled.
   persistence:
     enabled: false
     size: 1Gi
+    # Leave empty to use the cluster's default StorageClass.
+    storageClass: ""
 
-  externalAccess:
-    enabled: true
-    service:
-      type: ClusterIP
+  nodeSelector: {}
+
+  tolerations: []
+
+  podSecurityContext: {}
+
+  securityContext: {}
 
 s3:
   bucketName: example-bucket
@@ -421,26 +433,29 @@ s3:
     #    hosts:
     #      - chart-example.local
 
+# Settings for an external MinIO (or other S3-compatible) server, used with
+# director.environmentVariables.screenshotsDriver: "../screenshots/minio.driver".
+# This chart no longer deploys MinIO itself: upstream stopped publishing MinIO images.
+# Ref: https://docs.sorry-cypress.dev/configuration/director-configuration/minio-configuration
 minio:
   enabled: false
 
-  # If enabled, you can include any values from the minio helm chart: https://github.com/minio/charts/blob/master/minio/values.yaml
-  # Below are the bare minimim to get you started.
-
-  # Ref: https://docs.sorry-cypress.dev/configuration/director-configuration/minio-configuration
+  # Hostname or IP that both the director and Cypress agents use to reach the server.
   endpoint: storage.yourdomain.com
+  port: 9000
+  useSSL: false
+  # Public URL that browsers use to read screenshots and videos.
   url: http://storage.yourdomain.com
   readUrlPrefix: ""
 
-  defaultBucket:
-    enabled: true
-    name: sorry-cypress
+  # The bucket must already exist and allow public reads.
+  bucket: sorry-cypress
 
-    ## Can be one of none|download|upload|public
-    policy: public
-
-  persistence:
-    size: 10Gi
+  # Name of an existing secret with "accesskey" and "secretkey" keys.
+  # If empty, the chart creates one from accessKey and secretKey below.
+  existingSecret: ""
+  accessKey: ""
+  secretKey: ""
 
 azureBlobStorage:
   containerName: sorry-cypress
@@ -466,7 +481,11 @@ runCleaner:
   # Name of the existing priority class to be used by pod(s)
   priorityClassName: ""
 
+  nodeSelector: {}
+
   tolerations: []
+
+  affinity: {}
 
   resources:
     {}

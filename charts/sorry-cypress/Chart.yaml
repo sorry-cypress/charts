@@ -2,8 +2,8 @@ apiVersion: v2
 name: sorry-cypress
 description: A Helm chart for Sorry Cypress
 type: application
-version: 1.20.1
-appVersion: 2.5.11
+version: 2.0.0
+appVersion: 2.6.0
 home: https://sorry-cypress.dev/
 sources:
   - https://github.com/sorry-cypress/sorry-cypress
@@ -11,12 +11,3 @@ icon: https://s3.amazonaws.com/sorry-cypress.dev/static/logo.png
 maintainers:
   - name: tico24
     url: https://crumbhole.com
-dependencies:
-  - name: minio
-    repository: https://helm.min.io/
-    version: 8.0.9
-    condition: minio.enabled
-  - name: mongodb
-    repository: https://raw.githubusercontent.com/bitnami/charts/pre-2022/bitnami
-    version: 10.19.0
-    condition: mongodb.internal_db.enabled

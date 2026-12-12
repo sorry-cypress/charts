@@ -79,7 +79,7 @@ https://sorry-cypress.dev/api#configuration
 | `api.nodeSelector`                    | Set node selector for pods                                                                   | `{}`                        |
 | `api.tolerations`                     | Set tolerations for pods                                                                     | `[]`                        |
 | `api.service.port`                    | Kubernetes service port                                                                      | `4000`                      |
-| `api.readinessProbe.enabled`          | Enables a readiness probe for the pod                                                        | `false`                     |
+| `api.readinessProbe.enabled`          | Enables a readiness probe for the pod                                                        | `true`                      |
 | `api.readinessProbe.periodSeconds`    | How often (in seconds) to perform the probe.                                                 | `5`                         |
 | `api.readinessProbe.timeoutSeconds`   | Number of seconds after which the probe times out.                                           | `3`                         |
 | `api.readinessProbe.successThreshold` | Minimum consecutive successes for the probe to be considered successful after having failed. | `2`                         |
@@ -194,7 +194,22 @@ If the execution driver is set to `"../execution/mongo/driver"`, you may enable 
 | `mongodb.certificate.name`                            | A custom name for secret holding your config map                                                                                                             | `false`         |
 | `mongodb.certificate.configMapName`                            | A custom name for the config map name of the CA certifacate bundle                                                                                   | `sorry-cypress-db-cert` |
 
-All other mongodb options are defined in [the Bitnami mongo db helm chart](https://github.com/bitnami/charts/blob/master/bitnami/mongodb/values.yaml).
+The internal MongoDB is a single-replica StatefulSet running the official `mongo` image, reachable at `<fullname>-mongodb:27017`.
+
+| Parameter                           | Description                                                                                  | Default   |
+|-------------------------------------|----------------------------------------------------------------------------------------------|-----------|
+| `mongodb.image.repository`          | MongoDB image                                                                                | `mongo`   |
+| `mongodb.image.tag`                 | MongoDB image tag. Sorry Cypress uses MongoDB Node.js driver 3.6, tested against MongoDB 4.4 | `4.4.30`  |
+| `mongodb.image.pullPolicy`          | Image pull policy                                                                            | `IfNotPresent` |
+| `mongodb.service.port`              | MongoDB port, also used for `mongodb.external_db.mongoServer`                                | `27017`   |
+| `mongodb.resources`                 | Container resources                                                                          | `{requests: {cpu: 25m, memory: 90Mi}}` |
+| `mongodb.persistence.enabled`       | Store data in a PersistentVolumeClaim. If false, data is lost when the pod is rescheduled    | `false`   |
+| `mongodb.persistence.size`          | PVC size                                                                                     | `1Gi`     |
+| `mongodb.persistence.storageClass`  | PVC StorageClass. Empty uses the cluster default                                             | `""`      |
+| `mongodb.nodeSelector`              | Node selector                                                                                | `{}`      |
+| `mongodb.tolerations`               | Tolerations                                                                                  | `[]`      |
+| `mongodb.podSecurityContext`        | Pod security context                                                                         | `{}`      |
+| `mongodb.securityContext`           | Container security context                                                                   | `{}`      |
 
 ### Screenshots And Videos
 
@@ -243,18 +258,22 @@ See https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accou
 
 ### MinIO
 
-We use MinIO As subchart, so you can also add other variables from [minio chart](https://github.com/minio/charts/tree/master/minio).
+This chart no longer deploys MinIO. Upstream stopped publishing MinIO images, so point the director at your own MinIO or other S3-compatible server.
 To use MinIO you should use `"../screenshots/minio.driver"` as your screenshot driver.
 https://docs.sorry-cypress.dev/configuration/director-configuration/minio-configuration
-| Parameter                     | Description                                                                                                                                                                                    | Default                         |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `minio.enabled`               | If enabled, it will deploy the internal MinIO service.                                                                                                                                         | `false`                         |
-| `minio.endpoint`              | Hostname or IP address that both director and cypress agents will use to communicate with minio service.                                                                                       | `storage.yourdomain.com`        |
-| `minio.url`                   | The public URL used for public read access to the stored screenshots and videos. This URL should be available from your browser and it will be used to fetch generated screenshots and videos. | `http://storage.yourdomain.com` |
-| `minio.defaultBucket.enabled` | Creates bucket when MinIO installed                                                                                                                                                            | `true`                          |
-| `minio.defaultBucket.name`    | The name of the bucket in MinIO that Sorry Cypress should use                                                                                                                                  | `sorry-cypress`                 |
-| `minio.persistence.size`      | Size of persistent volume claim of MinIO	                                                                                                                                                     | `10Gi`                          |
-| `minio.readUrlPrefix`         | Override the URL whih will be used to read files from MinIO                                                                                                                                    | `""`                            |
+
+| Parameter              | Description                                                                                                                                                                                    | Default                         |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `minio.enabled`        | Configure the director for an external MinIO server.                                                                                                                                           | `false`                         |
+| `minio.endpoint`       | Hostname or IP address that both director and cypress agents will use to communicate with the MinIO server.                                                                                    | `storage.yourdomain.com`        |
+| `minio.port`           | MinIO server port                                                                                                                                                                              | `9000`                          |
+| `minio.useSSL`         | Connect to the MinIO server over TLS                                                                                                                                                           | `false`                         |
+| `minio.url`            | The public URL used for public read access to the stored screenshots and videos. This URL should be available from your browser and it will be used to fetch generated screenshots and videos. | `http://storage.yourdomain.com` |
+| `minio.readUrlPrefix`  | Override the URL which will be used to read files from MinIO                                                                                                                                   | `""`                            |
+| `minio.bucket`         | The existing bucket Sorry Cypress should use                                                                                                                                                   | `sorry-cypress`                 |
+| `minio.existingSecret` | Existing secret with `accesskey` and `secretkey` keys                                                                                                                                          | `""`                            |
+| `minio.accessKey`      | Access key, used to create a secret when `minio.existingSecret` is empty                                                                                                                       | `""`                            |
+| `minio.secretKey`      | Secret key, used to create a secret when `minio.existingSecret` is empty                                                                                                                       | `""`                            |
 
 ### Azure Blob Storage
 To use Azure Blob Storage you should use `"../screenshots/azure-blob-storage.driver"` as your screenshot driver.
@@ -283,5 +302,7 @@ For more information, refer to https://github.com/sendible-labs/sorry-cypress-ru
 | `runCleaner.securityContext`   | Privilege and access control for the runCleaner pod(s)                                                                                                    | `{}`                                                |
 | `runCleaner.priorityClassName` | Name of the existing priority class to be used by runCleaner pod(s)                                                                                       | `""`                                                |
 | `runCleaner.podLabels`         | Set additional labels for the runCleaner pod(s)                                                                                                           | `{}`                                                |
-| `runCleaner.tolerations`                     | Set tolerations for pods                                                                     | `[]`                        |
+| `runCleaner.nodeSelector`      | Node selector for runCleaner pod(s)                                                                                                                       | `{}`                                                |
+| `runCleaner.affinity`          | Affinity for runCleaner pod(s)                                                                                                                            | `{}`                                                |
+| `runCleaner.tolerations`       | Set tolerations for pods                                                                                                                                  | `[]`                                                |
 | `runCleaner.resources`         | Resources to initialize the container                                                                                                                     | `{}`                                                |

@@ -84,11 +84,7 @@ Create the mongoDB secret
 */}}
 {{- define "mongodb.hostname" -}}
 {{- if .Values.mongodb.internal_db.enabled }}
-  {{- if eq .Values.mongodb.architecture "standalone" }}
   {{- printf "%s-%s" (include "sorry-cypress-helm.fullname" .) "mongodb" -}}
-  {{- else }}
-  {{- printf "%s-%s" (include "sorry-cypress-helm.fullname" .) "mongodb-0" -}}
-  {{- end }}
 {{- else }}
 {{- printf "%s" .Values.mongodb.external_db.mongoServer -}}
 {{- end }}
@@ -102,18 +98,6 @@ Determine the S3 http host
 {{- printf "%s.s3-website-%s.amazonaws.com" .bucketName .region -}}
 {{- end }}
 {{- end }}
-
-{{/*
-Create a default fully qualified app name.
-We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
-*/}}
-{{- define "sorry-cypress.minio.fullname" -}}
-{{- if .Values.minio.fullnameOverride -}}
-{{- .Values.minio.fullnameOverride | trunc 63 | trimSuffix "-" -}}
-{{- else -}}
-{{- printf "%s-%s" .Release.Name "minio" | trunc 63 | trimSuffix "-" -}}
-{{- end -}}
-{{- end -}}
 
 {{- define "sorry-cypress.azureBlobStorage.fullname" -}}
 {{- if .Values.azureBlobStorage.fullnameOverride -}}

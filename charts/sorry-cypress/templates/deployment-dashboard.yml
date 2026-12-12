@@ -82,6 +82,6 @@ spec:
       volumes: null
       {{- if .Values.dashboard.initContainers }}
       initContainers:
-      {{- include "common.tplvalues.render" (dict "value" .Values.api.initContainers "context" $) | nindent 8 }}
+      {{- tpl (toYaml .Values.dashboard.initContainers) $ | nindent 8 }}
       {{- end  }}
 {{- end }}

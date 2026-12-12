@@ -133,29 +133,27 @@ spec:
         {{- end }}
         {{- if and (.Values.minio.enabled) (eq .Values.director.environmentVariables.screenshotsDriver "../screenshots/minio.driver") }}
         - name: MINIO_BUCKET
-          value: {{ .Values.minio.defaultBucket.name }}
+          value: {{ .Values.minio.bucket | quote }}
         - name: MINIO_ACCESS_KEY
           valueFrom:
             secretKeyRef:
-              name: {{ default (include "sorry-cypress.minio.fullname" .) .Values.minio.existingSecret }}
-              key: "accesskey"
+              name: {{ default (printf "%s-minio" (include "sorry-cypress-helm.fullname" .)) .Values.minio.existingSecret }}
+              key: accesskey
         - name: MINIO_SECRET_KEY
           valueFrom:
             secretKeyRef:
-              name: {{ default (include "sorry-cypress.minio.fullname" .) .Values.minio.existingSecret }}
-              key: "secretkey"
+              name: {{ default (printf "%s-minio" (include "sorry-cypress-helm.fullname" .)) .Values.minio.existingSecret }}
+              key: secretkey
         - name: MINIO_ENDPOINT
-          value: {{ .Values.minio.endpoint }}
+          value: {{ .Values.minio.endpoint | quote }}
         - name: MINIO_URL
-          value: {{ .Values.minio.url }}
+          value: {{ .Values.minio.url | quote }}
         - name: MINIO_PORT
-          value: {{ .Values.minio.service.port | quote }}
-        {{- if eq (.Values.minio.service.port | quote) (443 | quote) }}
+          value: {{ .Values.minio.port | quote }}
         - name: MINIO_USESSL
-          value: "true"
-        {{- end }}
+          value: {{ .Values.minio.useSSL | quote }}
         - name: MINIO_READ_URL_PREFIX
-          value: {{ .Values.minio.readUrlPrefix }}
+          value: {{ .Values.minio.readUrlPrefix | quote }}
         {{- end }}
         - name: INACTIVITY_TIMEOUT_SECONDS
           value: {{ .Values.director.environmentVariables.inactivityTimeoutSeconds | quote }}
@@ -202,5 +200,5 @@ spec:
       {{- end }}
       {{- if .Values.director.initContainers }}
       initContainers:
-      {{- include "common.tplvalues.render" (dict "value" .Values.director.initContainers "context" $) | nindent 8 }}
+      {{- tpl (toYaml .Values.director.initContainers) $ | nindent 8 }}
       {{- end  }}

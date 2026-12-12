@@ -1,3 +1,15 @@
+# 2.0.0
+Breaking changes:
+- Remove the Bitnami MongoDB subchart. Its image (`bitnami/mongodb:4.4.6-debian-10-r8`) no longer exists, so default installs failed. The chart now runs a single-replica StatefulSet with the official `mongo:4.4.30` image. Bitnami-specific `mongodb.*` values (`architecture`, `auth`, `externalAccess`, ...) are gone. Existing persisted data is not migrated: back it up with `mongodump` before upgrading.
+- Remove the MinIO subchart. MinIO no longer publishes public images. `minio.*` now configures an external MinIO or S3-compatible server: `minio.defaultBucket.name` becomes `minio.bucket`, and `minio.port`, `minio.useSSL`, `minio.accessKey`, `minio.secretKey` are new.
+
+Other changes:
+- Update app to version `2.6.0`
+- Fix `api.basePath` defaulting to `10`
+- Support `api.readinessProbe.enabled`
+- Add `runCleaner.nodeSelector` and `runCleaner.affinity`
+- Fix dashboard rendering the API's `initContainers`
+
 # 1.20.1
 - Added BASE_PATH environment to values
 

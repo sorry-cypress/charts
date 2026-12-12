@@ -6,8 +6,7 @@ director:
   environmentVariables:
     executionDriver: "../execution/mongo/driver"
 
-# Override the Mongodb service default name to a predetermined value. Test mongodb connection
+# The internal MongoDB service is named <fullname>-mongodb. Test mongodb connection
 # strings by crafting a URI using the pretermined name.
 mongodb:
-  mongoConnectionString: "mongodb://sorry-cypress-override-mongodb-headless:27017/?replicaSet=rs0"
-  fullnameOverride: "sorry-cypress-override-mongodb"
+  mongoConnectionString: "mongodb://sorry-cypress-override-mongodb:27017"

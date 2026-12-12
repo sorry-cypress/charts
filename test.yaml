@@ -1,9 +1,6 @@
 # See https://github.com/helm/chart-testing#configuration
 remote: origin
 target-branch: main
-chart-repos:
-  - minio=https://helm.min.io
-  - mongodb=https://raw.githubusercontent.com/bitnami/charts/pre-2022/bitnami
 chart-dirs:
   - charts
 helm-extra-args: --timeout 300s

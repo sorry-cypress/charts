@@ -27,6 +27,14 @@ spec:
           {{- if .Values.runCleaner.priorityClassName }}
           priorityClassName: {{ .Values.runCleaner.priorityClassName }}
           {{- end }}
+          {{- with .Values.runCleaner.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.runCleaner.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- with .Values.runCleaner.tolerations }}
           tolerations:
             {{ toYaml . | nindent 12 }}
